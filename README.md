@@ -67,7 +67,7 @@ Files in `automation/` for this:
 | `trello-me.mjs` | `scripts/` or keep in `automation/` | Prints the logged-in Trello member (`id`, `username`, `fullName`) for Trello MCP servers with no get_me tool. Keys from `TRELLO_API_KEY` / `TRELLO_TOKEN`, or the env of the MCP server named `TRELLO_MCP_SERVER` (default `trello`) in `~/.claude.json`; never prints them. |
 | `gh-workflow.mjs` | `scripts/gh-workflow.mjs` | Starts a workflow, waits, and prints its `RESULT:` line. Repo from `GH_REPO` or the git remote, token from `GITHUB_PAT`. |
 | `workflows/email-report.yml` | `.github/workflows/` | Emails the report with `send-report.py` (cloud networks may block SMTP). Needs `send-report.py` and `report_html.py` in the repo (default `.claude/automation/`). |
-| `workflows/apply-prod-migrations.yml` | `.github/workflows/` | Production migrations: exact-match dry run, re-check, apply, confirm nothing pending. Written for the Supabase CLI. |
+| `workflows/apply-prod-migrations.yml` | `.github/workflows/` | Production migrations: exact-match dry run, re-check, apply, confirm nothing pending, plus a read-only `verify=true` check for after an apply. Written for the Supabase CLI. |
 
 ### Setting it up
 

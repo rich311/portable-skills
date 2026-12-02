@@ -5,6 +5,7 @@
  * migrations, the report email). Copy it into the project, e.g. scripts/gh-workflow.mjs.
  *
  *   node scripts/gh-workflow.mjs apply-prod-migrations.yml expected="2026..._x.sql" apply=false card=12
+ *   node scripts/gh-workflow.mjs apply-prod-migrations.yml expected="2026..._x.sql" verify=true card=12
  *   node scripts/gh-workflow.mjs email-report.yml subject="Triage: ..." body=@/tmp/report.txt
  *
  * Env:

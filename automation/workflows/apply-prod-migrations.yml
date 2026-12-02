@@ -10,8 +10,13 @@ name: Apply production migrations
 # from the trunk, then push the code that uses it. See "Cloud mode" in ship-cards.
 #   apply=false  dry run only: production's pending migrations must be exactly `expected`.
 #   apply=true   dry run again (the re-check), apply, then confirm nothing is left pending.
-# Anything pending that isn't in `expected` stops it before anything changes. It only succeeds
-# when the result is good, so a caller that can't read the RESULT line can act on the conclusion.
+#   verify=true  read only, for the check after an apply: succeeds when none of `expected` is still
+#                pending on production (they're all on it). Never applies anything.
+# Anything pending that isn't in `expected` stops a dry run or an apply before anything changes.
+# It only succeeds when the result is good, so a caller that can't read the RESULT line can act on
+# the conclusion, and a red run always means something is wrong. Don't check an apply by running
+# the dry run again: it fails once the files are applied and leaves a failed run for a migration
+# that went fine. Use verify=true.
 #
 # Repo secret: PROD_DB_URL (the production connection string, password percent-encoded)
 
@@ -19,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       expected:
-        description: "Migration files production should be missing, space separated"
+        description: "Migration files production should be missing (with verify: should already have), space separated"
         required: true
         type: string
       apply:
@@ -27,12 +32,17 @@ on:
         required: true
         default: false
         type: boolean
+      verify:
+        description: "Only check that they are already on production (read only; use after an apply)"
+        required: false
+        default: false
+        type: boolean
       card:
         description: "Card number, for the run name"
         required: false
         type: string
 
-run-name: "Prod migrations ${{ inputs.apply && 'APPLY' || 'dry run' }}${{ inputs.card && format(' for #{0}', inputs.card) || '' }}"
+run-name: "Prod migrations ${{ inputs.verify && 'verify' || inputs.apply && 'APPLY' || 'dry run' }}${{ inputs.card && format(' for #{0}', inputs.card) || '' }}"
 
 permissions:
   contents: read
@@ -55,17 +65,19 @@ jobs:
         with:
           version: latest
 
-      - name: Dry run, then apply if asked
+      - name: Dry run, then apply or verify if asked
         env:
           DB_URL: ${{ secrets.PROD_DB_URL }}
           EXPECTED: ${{ inputs.expected }}
           APPLY: ${{ inputs.apply }}
+          VERIFY: ${{ inputs.verify }}
         run: |
           # The annotation is how cloud sessions read the result: their network may not download job logs.
           result() { echo "RESULT: $*"; echo "::notice title=RESULT::$*"; echo "### $*" >> "$GITHUB_STEP_SUMMARY"; }
           if [ -z "$DB_URL" ]; then result "error: PROD_DB_URL is not set. Nothing was changed."; exit 1; fi
           WANT=$(echo "$EXPECTED" | tr ' ,' '\n\n' | sed '/^$/d' | xargs -r -n1 basename | sort -u)
           if [ -z "$WANT" ]; then result "error: no expected migrations given. Nothing was changed."; exit 1; fi
+          if [ "$VERIFY" = "true" ] && [ "$APPLY" = "true" ]; then result "error: verify and apply can't both be true. Nothing was changed."; exit 1; fi
           for f in $WANT; do
             [ -f "$MIGRATIONS_DIR/$f" ] || { result "error: $f is not on this branch. Push the migration file first. Nothing was changed."; exit 1; }
           done
@@ -84,6 +96,23 @@ jobs:
               exit 1
             fi
           }
+          if [ "$VERIFY" = "true" ]; then
+            # After an apply: none of the expected files may still be pending. Other files pending
+            # (another card's migration, pushed to the trunk but not applied yet) don't fail this card's check.
+            PENDING=$(pending) || { result "error: couldn't read production's migrations. Nothing was changed."; exit 1; }
+            MISSING=$(echo "$PENDING" | grep -Fx -f <(echo "$WANT") || true)
+            OTHER=$(echo "$PENDING" | sed '/^$/d' | grep -Fxv -f <(echo "$WANT") || true)
+            if [ -n "$MISSING" ]; then
+              result "not-applied: [$(echo $MISSING)] still pending on production, expected [$(echo $WANT)] to be on it. Nothing was changed."
+              exit 1
+            fi
+            if [ -n "$OTHER" ]; then
+              result "verified: [$(echo $WANT)] are on production (other files still pending, not checked: [$(echo $OTHER)]). Nothing was changed."
+            else
+              result "verified: [$(echo $WANT)] are on production and nothing is pending. Nothing was changed."
+            fi
+            exit 0
+          fi
           check
           echo "Dry run matches: $(echo $WANT)"
           if [ "$APPLY" != "true" ]; then result "dry-run-ok: production would apply exactly [$(echo $WANT)]"; exit 0; fi

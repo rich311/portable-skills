@@ -38,9 +38,17 @@ production values. In cloud mode:
      `RESULT: dry-run-ok` naming exactly this card's files.
   4. Apply: the same with `apply=true` (it re-checks first). It must exit 0
      and print `RESULT: applied`.
+  4a. Verify: the same command with `verify=true` in place of `apply=...`
+     (read only, same `expected`). It must exit 0 and print `RESULT:
+     verified` naming this card's files: none of them is still pending, so
+     they are on production. Exit 1 (`not-applied`, an error) is a `❌` for
+     the card; stop before pushing its code. Never verify by running the
+     step 3 dry run again: it fails once the files are applied and leaves a
+     failed run in Actions for a migration that went fine.
   5. Merge the new trunk into the card's worktree and push the code as usual.
-  The workflow only succeeds when the dry run matched exactly or the apply
-  left nothing pending, so `RESULT: detail unreadable from here, run
+  The workflow only succeeds when the dry run matched exactly, the apply
+  left nothing pending or the verify found the files on production, so
+  `RESULT: detail unreadable from here, run
   succeeded` with exit 0 still counts; say so in the card's report line. If
   step 3 or 4 exits non-zero, stop: don't push the code, `git revert` the
   migration commit and push the revert (unless step 4 got as far as
