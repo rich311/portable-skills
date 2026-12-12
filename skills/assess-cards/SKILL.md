@@ -8,7 +8,9 @@ description: Read one or more Trello cards (by name, number, URL, or a whole lis
 Keep it light. The goal is to unblock work, not to interrogate the spec.
 Accept some ambiguity. Only stop a card for the reasons in step 3: the
 card contradicts itself, any assumption risks major rework, it's a
-founder-only call, or it depends on something only the creator has.
+founder-only call, it depends on something only the creator has, the problem
+it solves is unclear, or a much simpler build would change what it asks for
+(the last two only for non-trivial features, step 2b).
 Everything else gets a reasonable assumption instead of a question.
 
 Invoking this skill IS the user's request to post one question comment on
@@ -80,6 +82,55 @@ before relying on them.
 Also check for related cards on the board (overlapping scope, duplicates,
 cards the spec depends on). Reference them by number in the questions.
 
+## 2b. Understand the problem, then look for a simpler build
+
+Give feature cards a little more discernment before they're built. **Skip this step** for bug cards
+(dependency-update and sync cards included) and for very simple or straightforward
+features: copy or styling tweaks, a single small component, a new field or
+button that follows an existing pattern, anything a builder would finish in
+an hour or two. Most cards skip it.
+
+For the rest, in this order:
+
+1. **Name the problem.** Write one sentence for the problem the card is
+   trying to solve for a person (who is stuck or slowed down, and on what),
+   as opposed to the solution it proposes. Use the description, comments,
+   mocks, who reported it and related cards. You can't judge a simpler
+   build without this, so do it first.
+   - **Clear**: the card says it, or one reading is clearly the most likely.
+     Carry on to 2.
+   - **Unclear**: the card only describes a solution and two or more quite
+     different problems could be behind it, and the right build depends on
+     which. Guess the 1 to 3 most likely problems and make that a question
+     ("Which of these are we solving? 1. ... 2. ... 3. ..."), with the one
+     I'd lean towards. Don't go on to 2 for that card; the simpler-build
+     check waits for the answer.
+2. **Look for a simpler way to solve that problem.** Think about what
+   already exists in the app (from step 2): a feature, page, setting,
+   filter, email or admin tool that could be reused or extended; a smaller
+   version that solves most of the problem; a manual or admin step instead
+   of automation at today's volume; one change instead of several.
+3. **Is the proposed build a significant architectural change?** Examples:
+   new tables or a reworked data model, a new role or permission level, a
+   new background job, queue or scheduled task, a new outside service or
+   integration, a new app area with its own navigation, or reworking auth,
+   billing, search, routing or how roles see data. If it isn't, stop here:
+   build what the card asks for.
+4. **If it is, and step 2 found a clearly simpler way:**
+   - **The simpler way still gives the card everything it asks for** (same
+     result for the person, nothing they asked for is dropped or changed):
+     build it the simpler way. List it as an assumption starting
+     `Simpler build:` with one line on what we'll do instead and why. The
+     card stays Ready.
+   - **The simpler way contradicts the request** (it drops, delays or
+     changes something the card explicitly asks for): don't build it.
+     Make it a question that suggests the simpler way, says what it would
+     give up and what it saves, and asks whether to go with it or keep the
+     original plan. This sends the card back to the creator (step 4).
+
+Keep both questions in product terms (what people see and can do, what we'd
+give up), never tables or code, as the rest of step 3 says.
+
 ## 3. Decide what to ask and what to assume
 
 Scan for:
@@ -116,6 +167,11 @@ Only keep it as a **question** when one of these is true:
 - **Depends on the creator.** It depends on something only the creator
   has: a missing mock the card explicitly relies on, an undefined term with
   no sensible reading, or an external account or credential.
+- **Unclear problem.** Step 2b couldn't tell which problem the card is
+  solving, and the build depends on it.
+- **Simpler build that changes the request.** Step 2b found a much simpler
+  way to solve the problem than a significant architectural change, but it
+  drops or changes something the card asks for.
 
 Everything else is an assumption, including scope questions ("is X part of
 this card?"), unbuilt features the card leans on (build the simplest
@@ -181,7 +237,8 @@ For each card, tell the user:
   description wasn't touched).
 - For Needs input: the questions in one line each, and who was @mentioned,
   so they know a notification went out, with an offer to remove the mention.
-- The assumptions you're going with, one line each.
+- The assumptions you're going with, one line each (always include any
+  `Simpler build:` one).
 - Anything in the card's comments that was already settled, plus related
   cards it overlaps with.
 

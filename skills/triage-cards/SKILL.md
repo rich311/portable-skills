@@ -226,6 +226,16 @@ a verdict per card:
 - **Needs input**: it posts one question comment for the creator and moves
   the card to the Needs input list (and to the Needs input owner, if set).
 
+**Problem and simpler build.** Make sure `assess-cards` runs its step 2b
+on every feature card that isn't very simple or straightforward: name the
+problem the card solves (when that's unclear, guess 1 to 3 likely problems
+and ask which one), then, when the proposed build is a significant
+architectural change and a clearly simpler way solves the same problem,
+build it the simpler way (a `Simpler build:` assumption) or, if the simpler
+way contradicts the request, send the card back to its creator with the
+simpler way suggested. Bugs, dependency-update and sync cards and small
+features skip it.
+
 Two adjustments while it runs:
 - **Skip its push notification.** This skill sends a single one at the end.
 - **Don't re-ask.** If a card already has an earlier question comment from
@@ -268,7 +278,9 @@ that's the message it quotes before pushing.
 
 Either way, run the `ship-cards` skill on exactly the cards being shipped,
 in one run, passing along each card's assumptions from step 1 so it doesn't
-redo the analysis.
+redo the analysis. A `Simpler build:` assumption counts as out of the
+ordinary: the builder must follow it, and `ship-cards` names it in the
+card's comment so the creator sees the build differs from the proposal.
 `ship-cards` still does its own quick triage; if it downgrades a card to
 Needs input, accept that and report it.
 
