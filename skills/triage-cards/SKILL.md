@@ -115,7 +115,12 @@ quote that approval before pushing. In this mode:
     there is one, and what the user needs to do to fix it.
   - Customer replies: one draft email per person for every shipped card a
     user (not the team) reported, for example a card made by an in-app bug
-    reporter that records the reporter's email. Group all of one person's
+    reporter that records the reporter's email. No draft for the team's
+    own people or test accounts: skip a reporter whose email is on one of
+    the team's own domains, whose card marks them as a test user (when the
+    reporter records that), or who is on the test-account list, when the
+    project settings define those. Compare emails case-insensitively.
+    Group all of one person's
     shipped cards into one email; `<n>` counts emails, not cards. Write each
     draft as the board owner, in plain words a user understands (no file
     names, settings, migrations or internal numbers): thank them for
