@@ -103,7 +103,7 @@ For the rest, in this order:
      different problems could be behind it, and the right build depends on
      which. Guess the 1 to 3 most likely problems and make that a question
      ("Which of these are we solving? 1. ... 2. ... 3. ..."), with the one
-     I'd lean towards. Don't go on to 2 for that card; the simpler-build
+     I'd suggest. Don't go on to 2 for that card; the simpler-build
      check waits for the answer.
 2. **Look for a simpler way to solve that problem.** Think about what
    already exists in the app (from step 2): a feature, page, setting,
@@ -176,7 +176,7 @@ Only keep it as a **question** when one of these is true:
 Everything else is an assumption, including scope questions ("is X part of
 this card?"), unbuilt features the card leans on (build the simplest
 version or leave a placeholder), copy with a sensible default, and mocks
-that are partial. Pick the lean you'd have suggested and list it as an
+that are partial. Pick the option you'd have suggested and list it as an
 assumption so the creator can push back.
 
 Expect zero questions. One or two is fine. Three is OK only if each one
@@ -207,7 +207,8 @@ teammate:
   the creator's Trello username. If the user made it, don't @mention anyone.
 - The opening line says these need answering before work can start.
 - Then the numbered questions. Keep each question short and plain, and
-  where it helps, say which way I'd lean so a one-word answer works.
+  where it helps, say which option I'd suggest ("I'd suggest 2") so a
+  one-word answer works. Say "suggest", never "lean".
 - Then a short "Assuming unless you say otherwise:" list with the
   assumptions from step 3, if any.
 - Use "I" and "we", never refer to the user in the third person.
