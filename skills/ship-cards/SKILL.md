@@ -414,10 +414,17 @@ When each report arrives:
      database reset first.
    - Mobile: `{ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }`;
      desktop: `1440x900`.
-   - **Always screenshot every changed screen at BOTH sizes** (mobile and
-     desktop), even when the card only mentions one. Name them
-     `<n>-mobile-<screen>.png` and `<n>-desktop-<screen>.png`. A run without
-     both sets isn't verified.
+   - **Screenshot every changed screen at BOTH sizes** (mobile and
+     desktop) by default. Name them `<n>-mobile-<screen>.png` and
+     `<n>-desktop-<screen>.png`. A run without both sets isn't verified.
+   - **Exception, one size only:** when the bug or feature applies only to
+     mobile or only to desktop, screenshot just that size. That's when the
+     card is about only one size (e.g. "on mobile the button is cut off")
+     AND the change touches only UI that shows at that size (a mobile-only
+     component like a bottom nav, a desktop-only panel, or styles behind
+     one breakpoint, such as a class or media query that hides it at the
+     other size). If the changed code also renders at the other size, or
+     you're not sure, take both. Note the one-size decision for step 7.
    - Remove dev-only overlays (e.g. the framework's dev badge) before
      clicking or screenshotting near them.
    - Use real clicks (not `.check()` through hidden elements) so clipped or
@@ -592,7 +599,9 @@ For each shipped card:
    - A one-sentence summary of what was fixed or built.
    - All the screenshots, in this same comment: a `**Mobile**` heading with
      the mobile screenshots, then a `**Desktop**` heading with the desktop
-     ones. Embed each as
+     ones. When the card applies to only one size (the step 4.5
+     exception), include only that size's heading and screenshots. Embed
+     each as
      `![name.png](<attachment url from the upload result>)`, each in its
      own paragraph with a blank line between them. Images on consecutive
      lines render as broken "Unsupported image" links in Trello.
