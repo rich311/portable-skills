@@ -167,6 +167,16 @@ Only keep it as a **question** when one of these is true:
 - **Depends on the creator.** It depends on something only the creator
   has: a missing mock the card explicitly relies on, an undefined term with
   no sensible reading, or an external account or credential.
+- **Design mock without the exact frame.** The card points to a Figma mock
+  but not to the exact frame, so a builder can't read its elements: the link
+  has no `node-id` (it opens a whole file or page), it links a file where no
+  frame matches the card, or the card says "see Figma" or "in the mock" with
+  no link at all. Don't assume the look and don't count this against the
+  three-question limit. Ask for the link to the exact frame (in Figma,
+  right-click the frame, Copy/Paste as, Copy link to selection) and mark the
+  card Needs input. Check the link before deciding: a `node-id` in the URL,
+  or a frame found by name in the file, is enough. A card with only
+  screenshots attached and no Figma link is fine.
 - **Unclear problem.** Step 2b couldn't tell which problem the card is
   solving, and the build depends on it.
 - **Simpler build that changes the request.** Step 2b found a much simpler

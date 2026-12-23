@@ -237,7 +237,10 @@ even in a CI workflow file (see "Sync cards" there).
    alongside the page elements. If a mock-up link is present and you can't
    read its elements at the MCP or page-code level (no access, broken link,
    tool not connected), STOP that card and mark it Needs input with the
-   reason. Don't guess from the image.
+   reason. Don't guess from the image. A Figma link with no `node-id` (a
+   whole file or page) where you can't find the frame the card means counts
+   as unreadable too: don't build that part from the card text alone, ask
+   for the link to the exact frame.
 4. Classify each card:
    Keep the bar light: the default is to build. Anything with a reasonable
    default (follow the existing app pattern, match the design system when
